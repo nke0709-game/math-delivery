@@ -1,0 +1,2143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>씽씽퀵 배달놀이</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #f3f1ec;
+      --card: #ffffff;
+      --fg: #1f2430;
+      --muted: #6b7180;
+      --line: #e4e0d6;
+      --brand: #ff6a2b;
+      --brand-ink: #ffffff;
+      --brand-soft: #fff0e8;
+      --ok: #1f9d63;
+      --ok-soft: #e5f6ee;
+      --bad: #d6453d;
+      --bad-soft: #fdecea;
+      --floor: #f7f4ee;
+      --floor-hi: #ffe2a8;
+      --floor-sel: #ff6a2b;
+      --win: #cfe3f5;
+      --display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+      --body: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #15171c;
+        --card: #1f232b;
+        --fg: #eef0f4;
+        --muted: #9aa1ae;
+        --line: #2f3440;
+        --brand: #ff8150;
+        --brand-ink: #1a0f08;
+        --brand-soft: #3a2418;
+        --ok: #45c98b;
+        --ok-soft: #173528;
+        --bad: #f07b72;
+        --bad-soft: #3b1d1b;
+        --floor: #262b34;
+        --floor-hi: #5a4720;
+        --floor-sel: #ff8150;
+        --win: #34506b;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #15171c;
+      --card: #1f232b;
+      --fg: #eef0f4;
+      --muted: #9aa1ae;
+      --line: #2f3440;
+      --brand: #ff8150;
+      --brand-ink: #1a0f08;
+      --brand-soft: #3a2418;
+      --ok: #45c98b;
+      --ok-soft: #173528;
+      --bad: #f07b72;
+      --bad-soft: #3b1d1b;
+      --floor: #262b34;
+      --floor-hi: #5a4720;
+      --floor-sel: #ff8150;
+      --win: #34506b;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.5;
+      word-break: keep-all;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 0 24px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      z-index: 10;
+      background: var(--card);
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    [hidden]:not([hidden="until-found" i]) {
+      display: none !important;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 400;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    /* 상단 바 */
+    .bar {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 5;
+      margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+      padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px));
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--display);
+      font-size: 1.3rem;
+    }
+
+    .logo i {
+      font-style: normal;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      color: var(--fg);
+      font-size: 19px;
+    }
+
+    .logo small {
+      font-family: var(--body);
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 0 8px;
+      margin-left: 2px;
+    }
+
+    .boss-pill {
+      border: 1.5px solid var(--line);
+      background: var(--floor);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .boss-pill:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .bar .sp {
+      flex: 1;
+    }
+
+    .top-stats {
+      display: none;
+    }
+
+    .open {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .open b {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .open.on {
+      color: var(--ok);
+    }
+
+    .open.on b {
+      background: var(--ok);
+      box-shadow: 0 0 0 4px var(--ok-soft);
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .clock.low {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    /* 통계 카드 */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .stat span {
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .stat b {
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-weight: 900;
+      font-size: 1.08rem;
+      background: var(--brand);
+      color: var(--brand-ink);
+      width: 100%;
+      transition: transform .1s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1.5px solid var(--line);
+      color: var(--fg);
+    }
+
+    .btn.ok {
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    .btn[disabled] {
+      opacity: .4;
+      cursor: default;
+    }
+
+    .btn:focus-visible, .fl:focus-visible, .boss-pill:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* 첫 화면 */
+    .hero {
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .hero .big {
+      font-size: 64px;
+      line-height: 1;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: .98rem;
+      max-width: none;
+    }
+
+    .boss-pick {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .boss-pick button {
+      flex: 1;
+      border: 1.5px solid var(--line);
+      background: var(--floor);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+
+    .boss-pick button[aria-pressed="true"] {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* 주문서 */
+    .alarm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .alarm .ic {
+      font-size: 24px;
+    }
+
+    @keyframes pulse {
+      50% {
+        transform: scale(1.015);
+      }
+    }
+
+    .ohead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ohead .no {
+      font-size: .85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ordno {
+      font-family: var(--display);
+      font-size: 1.45rem;
+    }
+
+    .addr {
+      background: var(--floor);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .addr span {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .addr b,
+    .addr .addr-val,
+    .addr .addr-val span,
+    .addr .addr-val b,
+    .addr .addr-val em {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.5rem;
+      line-height: 1.4;
+      color: var(--fg);
+    }
+
+    .addr b,
+    .addr .addr-val {
+      display: block;
+    }
+
+    .addr b em,
+    .addr .addr-val em {
+      font-style: normal;
+      color: var(--brand);
+    }
+
+    .nw {
+      white-space: nowrap;
+    }
+
+    /* 진행 단계 */
+    .steps {
+      display: flex;
+      gap: 6px;
+    }
+
+    .steps div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .steps div i {
+      font-style: normal;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--floor);
+      border: 1.5px solid var(--line);
+      font-size: 15px;
+    }
+
+    .steps div.now {
+      color: var(--brand);
+    }
+
+    .steps div.now i {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .steps div.done {
+      color: var(--ok);
+    }
+
+    .steps div.done i {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .ostat {
+      margin: 0;
+      text-align: center;
+      font-weight: 900;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: .95rem;
+    }
+
+    .ostat.s1 {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .ostat.s2 {
+      background: var(--floor-hi);
+      color: var(--fg);
+    }
+
+    .ostat.s3 {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .ostat:empty {
+      display: none;
+    }
+
+    /* 수량 조절 및 10x10 수배열판 */
+    .stepper {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stepper button {
+      height: 54px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--floor);
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .stepper output {
+      text-align: center;
+      font-family: var(--display);
+      font-size: 2.1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--brand);
+    }
+
+    .board-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .board-title {
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .board-100 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      background: var(--floor);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .cell-100 {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      transition: transform .12s, background .12s, border-color .12s;
+    }
+
+    .cell-100.filled {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--fg);
+      transform: scale(1.04);
+    }
+
+    .cell-100.over-filled {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+      transform: scale(1.04);
+    }
+
+    .cell-100 .ic {
+      font-size: .95rem;
+      line-height: 1;
+    }
+
+    .choice-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-3 button {
+      border: 1.5px solid var(--line);
+      background: var(--floor);
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-weight: 400;
+    }
+
+    .choice-3 button:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .choice-3 button.picked {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* 12층 건물 미니게임 */
+    .bld {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--line);
+    }
+
+    .roof {
+      text-align: center;
+      font-family: var(--display);
+      font-size: 1rem;
+      color: var(--fg);
+      padding: 2px 0 4px;
+    }
+
+    .fl {
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 10px;
+      background: var(--floor);
+      min-height: 38px;
+      text-align: left;
+    }
+
+    .fl .n {
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fl .w {
+      display: flex;
+      gap: 5px;
+    }
+
+    .fl .w s {
+      display: block;
+      width: 16px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--win);
+      text-decoration: none;
+    }
+
+    .fl .mk {
+      font-size: 1.05rem;
+      font-weight: 900;
+      min-width: 24px;
+      text-align: right;
+    }
+
+    .fl.sel {
+      background: var(--floor-sel);
+      color: var(--brand-ink);
+    }
+
+    .fl.no {
+      animation: shake .35s;
+    }
+
+    @keyframes shake {
+      25% {
+        transform: translateX(-5px);
+      }
+      75% {
+        transform: translateX(5px);
+      }
+    }
+
+    .ground {
+      text-align: center;
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 700;
+      padding-top: 2px;
+    }
+
+    .msg {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .msg.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .msg.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .review {
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .review .stars {
+      font-size: 34px;
+      letter-spacing: 4px;
+    }
+
+    .review q {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      quotes: none;
+    }
+
+    .log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .log div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .95rem;
+      background: var(--floor);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: left;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+
+    .log div b {
+      white-space: nowrap;
+    }
+
+    .log div span {
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .links {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .strip {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .strip span {
+      min-width: 38px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-size: 1.25rem;
+      background: var(--floor);
+      border: 1.5px solid var(--line);
+      position: relative;
+    }
+
+    .strip span.end {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .strip span.mid {
+      background: var(--floor-hi);
+      border-color: var(--brand);
+    }
+
+    .strip span i {
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      font-style: normal;
+      font-size: .7rem;
+      font-weight: 900;
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-radius: 99px;
+      padding: 0 5px;
+    }
+
+    .cook {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      background: var(--brand-soft);
+      border-radius: 14px;
+      padding: 18px 16px;
+    }
+
+    .cook > span {
+      font-size: 44px;
+      line-height: 1;
+    }
+
+    .cook b {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.55rem;
+      color: var(--brand);
+    }
+
+    .cook p {
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    /* 음식 수량 그림 쟁반 (주문서 & 준비 화면) */
+    .food-tray-wrap {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .food-tray-label {
+      font-size: .8rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .food-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      background: var(--floor);
+      border-radius: 10px;
+      border: 1px dashed var(--line);
+    }
+
+    .food-tray.empty {
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .food-item {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 44px;
+      background: var(--card);
+      border: 1.5px solid var(--ok);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 rgba(0,0,0,.04);
+      position: relative;
+      transition: transform .18s cubic-bezier(.22, 1.35, .5, 1), opacity .18s;
+    }
+
+    .food-item.over {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+
+    .food-item.pop-in {
+      animation: foodPopIn .28s cubic-bezier(.22, 1.45, .5, 1);
+    }
+
+    .food-item.pop-out {
+      animation: foodPopOut .2s ease-in forwards;
+    }
+
+    .food-item .em {
+      font-size: 1.3rem;
+      line-height: 1.1;
+    }
+
+    .food-item .idx {
+      font-size: .68rem;
+      font-weight: 900;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .tray-badge {
+      display: inline-block;
+      font-size: .78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      transition: transform .15s;
+    }
+
+    .tray-badge.plus {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .tray-badge.minus {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    @keyframes foodPopIn {
+      0% { transform: scale(0.3) translateY(6px); opacity: 0; }
+      70% { transform: scale(1.16) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes foodPopOut {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+
+    .peek {
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .peek summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .peek-b {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      font-size: .92rem;
+    }
+
+    .peek-a {
+      font-weight: 900;
+      color: var(--ok);
+    }
+
+    /* 아이패드 가로 및 태블릿 2단 레이아웃 */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      .bar {
+        padding-block: 8px;
+      }
+
+      .app {
+        max-width: 1080px;
+        width: 100%;
+        margin-top: 12px;
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1.18fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .app.single {
+        max-width: 680px;
+        grid-template-columns: 1fr;
+      }
+
+      .col-left, .col-right {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .col-left > .card, .col-right > .card {
+        flex: 1;
+        padding: 14px 16px;
+        gap: 10px;
+      }
+
+      .mobile-stats {
+        display: none;
+      }
+
+      .top-stats {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tstat {
+        background: var(--floor);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .tstat b {
+        color: var(--fg);
+        font-size: .92rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .addr {
+        padding: 10px 14px;
+      }
+
+      .addr b,
+      .addr .addr-val,
+      .addr .addr-val span,
+      .addr .addr-val b,
+      .addr .addr-val em {
+        font-size: 1.4rem;
+      }
+
+      .cook {
+        padding: 12px 14px;
+        gap: 4px;
+      }
+
+      .cook > span {
+        font-size: 34px;
+      }
+
+      .cook b {
+        font-size: 1.35rem;
+      }
+
+      .stepper button {
+        height: 46px;
+      }
+
+      .stepper output {
+        font-size: 1.85rem;
+      }
+
+      .board-100 {
+        gap: 3px;
+        padding: 6px;
+      }
+
+      .cell-100 {
+        aspect-ratio: auto;
+        min-height: 33px;
+        padding: 2px 1px;
+        font-size: .74rem;
+      }
+
+      .cell-100 .ic {
+        font-size: .85rem;
+      }
+
+      .bld {
+        gap: 3px;
+        padding: 8px;
+      }
+
+      .fl {
+        min-height: 32px;
+        padding: 3px 10px;
+      }
+
+      .btn {
+        padding: 12px 16px;
+        font-size: 1.02rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stat b {
+        font-size: 1.1rem;
+      }
+
+      .addr b,
+      .addr .addr-val,
+      .addr .addr-val span,
+      .addr .addr-val b,
+      .addr .addr-val em {
+        font-size: 1.2rem;
+      }
+
+      .fl {
+        min-height: 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alarm, .fl.no {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="logo"><i>🛵</i>씽씽퀵 배달놀이</div>
+    <button class="boss-pill" id="switchBoss" type="button" aria-label="사장님 이름 바꾸기">🔄 유나 · 요한</button>
+    <span class="sp"></span>
+    <div class="top-stats" id="topStats" hidden>
+      <div class="tstat">배달 완료 <b id="tsDone">0 / 3</b></div>
+      <div class="tstat">받은 별 <b id="tsStars">⭐ 0</b></div>
+      <div class="tstat">난이도 <b id="tsLv">1단계</b></div>
+    </div>
+    <span class="sp"></span>
+    <span class="open" id="open"><b></b><span id="openT">영업 준비</span></span>
+    <span class="clock" id="clock" aria-label="남은 영업 시간">10:00</span>
+  </div>
+
+  <main class="app" id="app" aria-live="polite"></main>
+
+  <script>
+  (() => {
+    const $ = s => document.querySelector(s);
+    const app = $('#app');
+
+    const ORD = Array.from({ length: 12 }, (_, i) => `${i + 1}번째`);
+    const NTH = ['첫 번째', '두 번째', '세 번째'];
+    const FOODS = [
+      ['🍦', '아이스크림'],
+      ['🍕', '피자'],
+      ['🍗', '치킨'],
+      ['🍔', '햄버거'],
+      ['🍜', '짜장면'],
+      ['🍣', '초밥'],
+      ['🍰', '케이크'],
+      ['🍲', '떡볶이'],
+      ['🥤', '커피'],
+      ['🍙', '김밥']
+    ];
+    const APTS = [
+      '냠냠타워',
+      '사공캐슬',
+      '번개맨션',
+      '무지개빌리지',
+      '달콤아파트',
+      '도레미타워',
+      '별빛맨션',
+      '씽씽아파트'
+    ];
+    const REV = ['완전 빨라요!', '개수가 딱 맞아요!', '상자가 튼튼해요!', '층을 딱 맞췄어요!', '또 주문할게요!'];
+    const LV = { 1: { n: '1단계' }, 2: { n: '2단계' }, 3: { n: '3단계' } };
+
+    const NETPAIRS = [
+      [
+        [[0, 0], [0, 1], [1, 1], [1, 2], [2, 1], [3, 1]],
+        [
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2]],
+          [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [2, 2]],
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1]],
+          [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [2, 1]]
+        ]
+      ],
+      [
+        [[0, 0], [0, 1], [1, 1], [2, 1], [2, 2], [3, 1]],
+        [
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2]],
+          [[0, 0], [0, 1], [0, 2], [1, 1], [2, 0], [2, 1]],
+          [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 3]],
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 2]]
+        ]
+      ],
+      [
+        [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1]],
+        [
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2]],
+          [[0, 0], [0, 1], [0, 2], [1, 1], [2, 0], [2, 1]],
+          [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1]],
+          [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [2, 1]]
+        ]
+      ]
+    ];
+
+    const WA = n => ([2, 4, 5, 9].includes(n % 10) && n !== 10 ? '와' : '과');
+    const R = n => Math.floor(Math.random() * n);
+    const pick = a => a[R(a.length)];
+
+    const state = {
+      boss: '유나',
+      lv: 1,
+      left: 600,
+      timer: null,
+      done: [],
+      stars: 0,
+      cur: null,
+      qty: 0,
+      qtyDone: false,
+      yohanManualMode: false,
+      pickedCells: new Set(),
+      selFloor: null,
+      tries: 0,
+      start: 0,
+      no: 100 + R(800),
+      uq: new Set(),
+      uf: new Set()
+    };
+
+    let AC = null;
+    function tone(fs, dur = .16, gap = .13, type = 'sine') {
+      try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        let t = AC.currentTime;
+        fs.forEach(f => {
+          const o = AC.createOscillator();
+          const g = AC.createGain();
+          o.type = type;
+          o.frequency.value = f;
+          g.gain.setValueAtTime(.0001, t);
+          g.gain.exponentialRampToValueAtTime(.22, t + .02);
+          g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+          o.connect(g).connect(AC.destination);
+          o.start(t);
+          o.stop(t + dur + .02);
+          t += gap;
+        });
+      } catch (e) {}
+    }
+
+    const ding = () => tone([988, 784], .35, .22, 'triangle');
+    const good = () => tone([660, 880, 1175], .18, .1);
+    const oops = () => tone([220, 180], .18, .14, 'square');
+
+    function syncBoss() {
+      $('#switchBoss').textContent = `🔄 ${state.boss === '유나' ? '요한' : '유나'}으로 바꾸기`;
+      document.querySelectorAll('[data-boss]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.boss === state.boss));
+      });
+    }
+
+    function toggleBoss() {
+      state.boss = state.boss === '유나' ? '요한' : '유나';
+      syncBoss();
+    }
+
+    $('#switchBoss').onclick = toggleBoss;
+
+    /* ---- 수량 문제 (0~100 사이 수의 사잇수 개수 · 사잇수 구하기) ---- */
+    const span = (a, b) => Array.from({ length: Math.max(0, b - a - 1) }, (_, i) => a + 1 + i);
+
+    const Q = {
+      betweenCount(lo, hi, minGap, maxGap) {
+        const gap = minGap + R(maxGap - minGap + 1);
+        const maxStart = Math.max(0, Math.min(98 - gap, hi - gap));
+        const a = lo + R(Math.max(1, maxStart - lo + 1));
+        const b = a + gap;
+        const mids = span(a, b);
+        const qty = mids.length;
+        return {
+          qq: `<em>${a}</em>${WA(a)} <em>${b}</em> 사이 수의 <em>개수</em>와 동일하게`,
+          qty,
+          qa: a,
+          qb: b,
+          mids,
+          count: true,
+          qhint: `${a}과 ${b} 사이에 있는 수는 ${mids.join(', ')}으로 모두 ${qty}개예요.`,
+          qans: `${qty}개 (${mids.join(', ')})`
+        };
+      },
+      betweenMidCount(lo, hi) {
+        const gap = 3 + R(3); // 3~5 사이 간격 -> 사잇수 2~4개
+        const a = lo + R(Math.max(1, Math.min(99 - gap, hi) - lo + 1));
+        const b = Math.min(100, a + gap);
+        const mids = span(a, b);
+        const qty = mids.length;
+        return {
+          qq: `<em>${a}</em>${WA(a)} <em>${b}</em> 사이 수의 <em>개수</em>와 동일하게`,
+          qty,
+          qa: a,
+          qb: b,
+          mids,
+          count: true,
+          qhint: `${a}과 ${b} 사이 수(${mids.join(', ')})의 개수를 세어 보세요.`,
+          qans: `${qty}개 (${mids.join(', ')})`
+        };
+      }
+    };
+
+    const QP = {
+      1: [() => Q.betweenCount(0, 40, 2, 3), () => Q.betweenCount(5, 50, 2, 4)],
+      2: [() => Q.betweenCount(20, 80, 3, 5), () => Q.betweenMidCount(10, 85)],
+      3: [() => Q.betweenCount(35, 95, 4, 6), () => Q.betweenMidCount(40, 96)]
+    };
+
+    const YOHAN_QP = {
+      1: [() => Q.betweenCount(0, 65, 5, 9), () => Q.betweenCount(10, 75, 6, 10)],
+      2: [() => Q.betweenCount(15, 85, 6, 11), () => Q.betweenCount(20, 90, 7, 12)],
+      3: [() => Q.betweenCount(25, 95, 7, 13), () => Q.betweenCount(30, 98, 8, 14)]
+    };
+
+    /* ---- 층 난이도 상향 (단일 방향 · 한가운데 층 · 사잇층 N번째) ---- */
+    const F = {
+      singleDir(lo, hi) {
+        const k = lo + R(hi - lo + 1);
+        const top = Math.random() < .5;
+        const floor = top ? 13 - k : k;
+        return {
+          fq: top
+            ? `<span class="nw">위에서 <em>${ORD[k - 1]}</em> 층</span>`
+            : `<span class="nw">아래에서 <em>${ORD[k - 1]}</em> 층</span>`,
+          floor,
+          fhint: top
+            ? `꼭대기 12층부터 아래로 하나씩 세어 ${ORD[k - 1]} 층을 찾아요.`
+            : `1층부터 위로 하나씩 세어 ${ORD[k - 1]} 층을 찾아요.`
+        };
+      },
+      middleFloor() {
+        const h = 2 + R(2);
+        const a = 1 + R(12 - 2 * h);
+        const b = a + 2 * h;
+        const ins = span(a, b);
+        return {
+          fq: `<span class="nw"><em>${a}층</em>과 <em>${b}층</em> 사이 층 중</span> <span class="nw"><em>한가운데</em> 층</span>`,
+          floor: a + h,
+          fhint: `${a}층과 ${b}층 사이 층(${ins.join(', ')}층) 중 양쪽에서 같은 거리에 있는 가운데 층을 찾아요.`
+        };
+      },
+      betweenNth() {
+        const a = 1 + R(3);
+        const b = a + 6 + R(2);
+        const ins = span(a, b);
+        const top = Math.random() < .5;
+        const k = 1 + R(3);
+        const target = top ? ins[ins.length - k] : ins[k - 1];
+        return {
+          fq: `<span class="nw"><em>${a}층</em>과 <em>${b}층</em> 사이 층 중</span> <span class="nw">${top ? '위' : '아래'}에서 <em>${ORD[k - 1]}</em> 층</span>`,
+          floor: target,
+          fhint: `먼저 ${a}층과 ${b}층 사이 층(${ins.join(', ')}층)을 고르고, 그 안에서 ${top ? '위' : '아래'}부터 ${ORD[k - 1]} 층을 세어요.`
+        };
+      }
+    };
+
+    const FP = {
+      1: [() => F.singleDir(1, 5), () => F.singleDir(2, 6)],
+      2: [() => F.singleDir(5, 11), () => F.middleFloor()],
+      3: [() => F.betweenNth(), () => F.betweenNth()]
+    };
+
+    const symT = (c, k) => {
+      let p = c.map(([x, y]) => [x, y]);
+      if (k & 4) p = p.map(([x, y]) => [-x, y]);
+      for (let r = 0; r < (k & 3); r++) p = p.map(([x, y]) => [y, -x]);
+      const mx = Math.min(...p.map(a => a[0]));
+      const my = Math.min(...p.map(a => a[1]));
+      return p.map(([x, y]) => [x - mx, y - my]);
+    };
+
+    const pose = c => {
+      for (let t = 0; t < 8; t++) {
+        const q = symT(c, R(8));
+        const W = Math.max(...q.map(a => a[0])) + 1;
+        const H = Math.max(...q.map(a => a[1])) + 1;
+        if (W >= H) return q;
+      }
+      return c;
+    };
+
+    function netPair() {
+      const [v, ns] = pick(NETPAIRS);
+      return [
+        { ok: true, c: pose(v) },
+        { ok: false, c: pose(pick(ns)) }
+      ];
+    }
+
+    function makeOrder() {
+      state.lv = Math.min(3, state.done.length + 1);
+      if (!state.done.length) {
+        state.uq = new Set();
+        state.uf = new Set();
+      }
+      const choose = (pool, used) => {
+        let idx = pool.map((_, i) => i).filter(i => !used.has(state.lv + ':' + i));
+        if (!idx.length) idx = pool.map((_, i) => i);
+        const i = pick(idx);
+        used.add(state.lv + ':' + i);
+        return pool[i]();
+      };
+      const q = choose((state.boss === '요한' ? YOHAN_QP : QP)[state.lv], state.uq);
+      const fl = choose(FP[state.lv], state.uf);
+      const nets = netPair();
+      if (Math.random() < .5) nets.reverse();
+      return {
+        ...q,
+        ...fl,
+        food: pick(FOODS),
+        apt: pick(APTS),
+        nets,
+        idx: state.done.length,
+        no: ++state.no,
+        gotF: false
+      };
+    }
+
+    function fmt(s) {
+      s = Math.max(0, s);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function tick() {
+      state.left--;
+      const c = $('#clock');
+      c.textContent = fmt(state.left);
+      c.classList.toggle('low', state.left <= 60);
+      if (state.left <= 0) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function setOpen(t) {
+      const o = $('#open');
+      o.classList.toggle('on', t === '영업 중');
+      $('#openT').textContent = t;
+    }
+
+    function syncStats(show) {
+      const ts = $('#topStats');
+      if (!show) {
+        ts.hidden = true;
+        return;
+      }
+      ts.hidden = false;
+      $('#tsDone').textContent = `${state.done.length} / 3`;
+      $('#tsStars').textContent = `⭐ ${state.stars}`;
+      $('#tsLv').textContent = LV[state.lv].n;
+    }
+
+    function startDay() {
+      state.left = 600;
+      state.done = [];
+      state.stars = 0;
+      state.start = Date.now();
+      setOpen('영업 중');
+      clearInterval(state.timer);
+      state.timer = setInterval(tick, 1000);
+      $('#clock').textContent = '10:00';
+      $('#clock').classList.remove('low');
+      incoming();
+    }
+
+    function cover() {
+      clearInterval(state.timer);
+      state.timer = null;
+      $('#clock').textContent = '10:00';
+      $('#clock').classList.remove('low');
+      setOpen('영업 준비');
+      syncStats(false);
+      app.classList.remove('single');
+      app.innerHTML = `
+        <section class="card hero">
+          <div class="big" aria-hidden="true">🛵📦</div>
+          <h1>오늘도 영업 시작!</h1>
+          <p><span style="white-space:nowrap">주문서를 확인해서</span> <span style="white-space:nowrap">알맞은 층에 배달하세요.</span></p>
+          <div class="boss-pick" role="group" aria-label="사장님 이름 선택">
+            <button type="button" data-boss="유나" aria-pressed="${state.boss === '유나'}">👧 유나 사장님</button>
+            <button type="button" data-boss="요한" aria-pressed="${state.boss === '요한'}">👦 요한 사장님</button>
+          </div>
+          <button class="btn" id="go">🔔 영업 시작하기</button>
+        </section>
+        <section class="card" style="justify-content:center">
+          <h3>${state.boss} 사장님 할 일</h3>
+          <div class="log">
+            <div><b>① 수량 확인</b><span>10×10 수배열판으로 사잇수 세기</span></div>
+            <div><b>② 상자 포장</b><span>상자가 되는 전개도 고르기</span></div>
+            <div><b>③ 배달 층 찍기</b><span>12층 건물에서 알맞은 층 선택</span></div>
+            <div><b>④ 배달 완료</b><span>별점 받고 다음 주문 진행</span></div>
+          </div>
+        </section>
+      `;
+      app.querySelectorAll('[data-boss]').forEach(btn => {
+        btn.onclick = () => {
+          state.boss = btn.dataset.boss;
+          syncBoss();
+          cover();
+        };
+      });
+      $('#go').onclick = startDay;
+    }
+
+    function stats() {
+      syncStats(true);
+      return `
+        <div class="stats mobile-stats">
+          <div class="stat"><span>배달 완료</span><b>${state.done.length} / 3</b></div>
+          <div class="stat"><span>받은 별</span><b>⭐ ${state.stars}</b></div>
+          <div class="stat"><span>난이도</span><b>${LV[state.lv].n}</b></div>
+        </div>
+      `;
+    }
+
+    function steps(n) {
+      const L = [['📥', '주문 접수'], ['🍳', '음식 준비'], ['🛵', '배달 중'], ['✅', '배달 완료']];
+      const ST = ['', '🍳 음식을 만들고 있어요', '🛵 배달 중이에요', '✅ 배달 완료!'];
+      return `
+        <div class="steps" aria-label="진행 단계">
+          ${L.map((s, i) => `<div class="${i < n || n === 3 ? 'done' : i === n ? 'now' : ''}"><i>${i < n || n === 3 ? '✓' : s[0]}</i>${s[1]}</div>`).join('')}
+        </div>
+        <p class="ostat s${n}">${ST[n]}</p>
+      `;
+    }
+
+    function renderFoodTrayItems(count, animDir = '') {
+      const o = state.cur;
+      if (count <= 0) {
+        return `<span class="empty-txt">아직 담은 ${o.food[1]}이(가) 없어요</span>`;
+      }
+      const isOver = count > o.qty;
+      return Array.from({ length: count }, (_, i) => {
+        const isLast = i === count - 1;
+        const animClass = isLast && animDir === 'plus' ? ' pop-in' : '';
+        return `
+          <div class="food-item${isOver ? ' over' : ''}${animClass}">
+            <span class="em" aria-hidden="true">${o.food[0]}</span>
+            <span class="idx">${i + 1}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sheet() {
+      const o = state.cur;
+      const floorBadge = o.gotF ? ` → <em>${o.floor}층</em>` : '';
+      const qtyBadge = state.qtyDone ? ` → <em>${o.qty}개 완료</em>` : '';
+      const currentCount = state.pickedCells ? state.pickedCells.size : 0;
+      const showTray = currentCount > 0 || state.qtyDone;
+      const displayCount = state.qtyDone ? o.qty : currentCount;
+      return `
+        <div class="ohead">
+          <span class="ordno">${NTH[o.idx]} 주문</span>
+          <span class="no">주문번호 Q${o.no}</span>
+        </div>
+        <div class="addr">
+          <span>🧾 주문 수량 · ${o.food[0]} ${o.food[1]}</span>
+          <b>${o.food[1]} ${o.qq} 주세요${qtyBadge}</b>
+          ${showTray ? `
+            <div class="food-tray-wrap">
+              <div class="food-tray-label">
+                <span>🍽️ 주문서 확인 접시</span>
+                <span class="tray-badge" id="sheetTrayCount">${displayCount}개</span>
+              </div>
+              <div class="food-tray" id="sheetFoodTray">${renderFoodTrayItems(displayCount)}</div>
+            </div>
+          ` : ''}
+        </div>
+        <div class="addr">
+          <span>🏢 배달 주소 · ${o.apt}</span>
+          <div class="addr-val">${o.fq}${floorBadge}</div>
+        </div>
+      `;
+    }
+
+    function incoming() {
+      state.cur = makeOrder();
+      state.tries = 0;
+      state.qty = 0;
+      state.qtyDone = false;
+      state.yohanManualMode = false;
+      state.pickedCells = new Set();
+      state.selFloor = null;
+      ding();
+      setTimeout(ding, 700);
+      app.classList.add('single');
+      app.innerHTML = `
+        ${stats()}
+        <div class="alarm" role="alert"><span class="ic">🔔</span>띵동! ${NTH[state.cur.idx]} 주문이 들어왔어요</div>
+        <section class="card">
+          ${sheet()}
+          <button class="btn" id="acc">주문 접수</button>
+        </section>
+      `;
+      $('#acc').onclick = () => {
+        good();
+        qtyStep();
+      };
+    }
+
+    function strip() {
+      const o = state.cur;
+      let s = '';
+      let n = 0;
+      for (let i = o.qa; i <= o.qb; i++) {
+        const end = i === o.qa || i === o.qb;
+        if (!end) n++;
+        s += `<span class="${end ? 'end' : 'mid'}">${i}${!end && o.count ? `<i>${n}</i>` : ''}</span>`;
+      }
+      return `<div class="strip" aria-label="수 띠">${s}</div>`;
+    }
+
+    function renderBoard100() {
+      const o = state.cur;
+      let html = '';
+      for (let n = 1; n <= 100; n++) {
+        const isFilled = state.pickedCells.has(n);
+        const isOver = isFilled && state.qty > o.mids.length;
+        const cls = [
+          'cell-100',
+          isFilled && !isOver ? 'filled' : '',
+          isOver ? 'over-filled' : ''
+        ].filter(Boolean).join(' ');
+        html += `
+          <button class="${cls}" type="button" data-n="${n}" aria-pressed="${isFilled}" aria-label="${n}번 칸${isFilled ? `, ${o.food[1]} 담김` : ''}">
+            <span>${n}</span>
+            ${isFilled ? `<span class="ic" aria-hidden="true">${o.food[0]}</span>` : ''}
+          </button>
+        `;
+      }
+      return html;
+    }
+
+    function refreshQtyUI(animDir = '') {
+      const prevQty = state.qty;
+      state.qty = state.pickedCells.size;
+      const dir = animDir || (state.qty > prevQty ? 'plus' : state.qty < prevQty ? 'minus' : '');
+
+      const out = $('#qtyOut');
+      if (out) out.textContent = `${state.qty}개`;
+
+      // 조리 쟁반 그림 업데이트
+      const cookTray = $('#cookFoodTray');
+      if (cookTray) {
+        cookTray.classList.toggle('empty', state.qty === 0);
+        cookTray.innerHTML = renderFoodTrayItems(state.qty, dir);
+      }
+
+      // 왼쪽 주문서 접시 그림도 함께 실시간 동기화
+      const leftCard = $('.col-left > section.card');
+      if (leftCard) {
+        const o = state.cur;
+        leftCard.innerHTML = `
+          ${steps(1)}
+          ${sheet()}
+          <details class="peek">
+            <summary>💡 힌트 · 정답 보기</summary>
+            <div class="peek-b">
+              ${strip()}
+              <p>${o.qhint}</p>
+              <p class="peek-a">정답: ${o.qans}</p>
+            </div>
+          </details>
+        `;
+      }
+
+      const board = $('#board100');
+      if (board) {
+        board.innerHTML = renderBoard100();
+        bindBoardCells();
+      }
+    }
+
+    function bindBoardCells() {
+      const board = $('#board100');
+      if (!board) return;
+      board.querySelectorAll('button.cell-100').forEach(cell => {
+        cell.onclick = () => {
+          const n = +cell.dataset.n;
+          if (state.pickedCells.has(n)) {
+            state.pickedCells.delete(n);
+          } else {
+            state.pickedCells.add(n);
+          }
+          refreshQtyUI();
+        };
+      });
+    }
+
+    function netSvg(c, sz = 22) {
+      const W = Math.max(...c.map(p => p[0])) + 1;
+      const H = Math.max(...c.map(p => p[1])) + 1;
+      return `<svg width="${W * sz + 2}" height="${H * sz + 2}" viewBox="-1 -1 ${W * sz + 2} ${H * sz + 2}" aria-hidden="true">${c.map(([x, y]) => `<rect x="${x * sz}" y="${y * sz}" width="${sz}" height="${sz}" rx="2" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>`).join('')}</svg>`;
+    }
+
+    function makeThreeChoices(ans) {
+      const set = new Set([ans]);
+      const offsets = [-2, -1, 1, 2, 3, -3, 4];
+      for (const d of offsets) {
+        if (set.size >= 3) break;
+        const cand = ans + d;
+        if (cand >= 0) set.add(cand);
+      }
+      let extra = 1;
+      while (set.size < 3) {
+        set.add(ans + extra++);
+      }
+      const list = Array.from(set).slice(0, 3);
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = R(i + 1);
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function applyPickedCount(count) {
+      const o = state.cur;
+      const target = Math.max(0, Math.min(100, count));
+      state.pickedCells.clear();
+      const startNum = Math.min(100, Math.max(1, o.qa + 1));
+      let added = 0;
+      for (let n = startNum; n <= 100 && added < target; n++) {
+        state.pickedCells.add(n);
+        added++;
+      }
+      for (let n = 1; n <= 100 && added < target; n++) {
+        if (!state.pickedCells.has(n)) {
+          state.pickedCells.add(n);
+          added++;
+        }
+      }
+      refreshQtyUI();
+    }
+
+    function qtyStep() {
+      window.scrollTo(0, 0);
+      const o = state.cur;
+      const showChoices = state.boss === '요한' && !state.yohanManualMode;
+      const choices = showChoices ? makeThreeChoices(o.qty) : [];
+      app.classList.remove('single');
+      app.innerHTML = `
+        <div class="col-left">
+          ${stats()}
+          <section class="card">
+            ${steps(1)}
+            ${sheet()}
+            <details class="peek">
+              <summary>💡 힌트 · 정답 보기</summary>
+              <div class="peek-b">
+                ${strip()}
+                <p>${o.qhint}</p>
+                <p class="peek-a">정답: ${o.qans}</p>
+              </div>
+            </details>
+          </section>
+        </div>
+        <div class="col-right">
+          <section class="card">
+            <div class="cook">
+              <span aria-hidden="true">${o.food[0]}</span>
+              <b>${o.food[1]} 개수를 맞춰주세요!</b>
+              <p>${showChoices ? '요한 사장님은 먼저 아래 3개 보기 중 골라 보세요!' : '수배열판 칸을 누르거나 +, − 버튼으로 늘리고 줄여 보세요!'}</p>
+              <div class="food-tray-wrap" style="width:100%;margin-top:6px">
+                <div class="food-tray${state.qty === 0 ? ' empty' : ''}" id="cookFoodTray">
+                  ${renderFoodTrayItems(state.qty)}
+                </div>
+              </div>
+            </div>
+
+            ${showChoices ? `
+              <div class="choice-3" id="yohanChoices" role="group" aria-label="정답 개수 3개 중 선택">
+                ${choices.map(c => `<button type="button" data-c="${c}">${c}개</button>`).join('')}
+              </div>
+            ` : ''}
+
+            <div class="stepper" role="group" aria-label="음식 개수 조절">
+              <button type="button" id="qMinus" aria-label="개수 줄이기">−</button>
+              <output id="qtyOut">${state.qty}개</output>
+              <button type="button" id="qPlus" aria-label="개수 늘리기">+</button>
+            </div>
+
+            <div class="board-wrap">
+              <div class="board-title">
+                <span>10×10 수배열판 (칸을 눌러 음식을 담아보세요)</span>
+              </div>
+              <div class="board-100" id="board100">${renderBoard100()}</div>
+            </div>
+
+            <button class="btn" id="checkQty" type="button">🍳 담은 수 제출하기</button>
+            <div id="qm"></div>
+
+            <div id="packArea" ${state.qtyDone ? '' : 'hidden'}>
+              <h3>📦 포장용기 전개도 고르기</h3>
+              <p style="color:var(--muted);font-size:.92rem;margin-bottom:8px">상자가 되는 전개도를 선택하세요</p>
+              <div class="links" id="nets">
+                ${o.nets.map((n, i) => `
+                  <button class="btn ghost" type="button" data-i="${i}" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px">
+                    ${netSvg(n.c, 22)}
+                    <span style="font-size:.85rem;color:var(--muted)">${'가나'[i]}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div id="pm"></div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      bindBoardCells();
+
+      app.querySelectorAll('#yohanChoices button').forEach(btn => {
+        btn.onclick = () => {
+          const val = +btn.dataset.c;
+          app.querySelectorAll('#yohanChoices button').forEach(x => x.classList.toggle('picked', x === btn));
+          applyPickedCount(val);
+          if (val === o.qty) {
+            good();
+            state.qtyDone = true;
+            const picLine = val > 0 ? `<div style="margin-top:6px;font-size:1.35rem;letter-spacing:2px">${o.food[0].repeat(val)} <span style="font-size:.9rem;font-weight:800">(${val}개)</span></div>` : '';
+            $('#qm').innerHTML = `<div class="msg ok">정답이에요! <strong>${val}개</strong>를 골랐어요.${picLine}<div style="margin-top:4px;font-size:.9rem">이제 알맞은 포장용기 전개도를 골라 주세요.</div></div>`;
+            const packArea = $('#packArea');
+            if (packArea) packArea.hidden = false;
+            const leftCard = $('.col-left > section.card');
+            if (leftCard) {
+              leftCard.innerHTML = `
+                ${steps(1)}
+                ${sheet()}
+                <details class="peek">
+                  <summary>💡 힌트 · 정답 보기</summary>
+                  <div class="peek-b">
+                    ${strip()}
+                    <p>${o.qhint}</p>
+                    <p class="peek-a">정답: ${o.qans}</p>
+                  </div>
+                </details>
+              `;
+            }
+          } else {
+            oops();
+            state.tries++;
+            state.yohanManualMode = true;
+            state.pickedCells.clear();
+            refreshQtyUI();
+            const yc = $('#yohanChoices');
+            if (yc) yc.remove();
+            const cookP = $('.cook p');
+            if (cookP) cookP.textContent = '3개 보기에서 아쉽게 틀렸어요! 이제 수배열판 칸을 직접 눌러 담아 제출해 보세요.';
+            $('#qm').innerHTML = `<div class="msg bad"><strong>${val}개</strong>가 아니에요! 이제 수배열판 칸을 직접 눌러 개수를 담아 제출해 보세요.</div>`;
+          }
+        };
+      });
+
+      $('#qMinus').onclick = () => {
+        if (state.pickedCells.size > 0) {
+          const last = Array.from(state.pickedCells).pop();
+          state.pickedCells.delete(last);
+          refreshQtyUI();
+        }
+      };
+
+      $('#qPlus').onclick = () => {
+        if (state.pickedCells.size < 100) {
+          const startNum = Math.min(100, Math.max(1, o.qa + 1));
+          let added = false;
+          for (let n = startNum; n <= 100; n++) {
+            if (!state.pickedCells.has(n)) {
+              state.pickedCells.add(n);
+              added = true;
+              break;
+            }
+          }
+          if (!added) {
+            for (let n = 1; n <= 100; n++) {
+              if (!state.pickedCells.has(n)) {
+                state.pickedCells.add(n);
+                break;
+              }
+            }
+          }
+          refreshQtyUI();
+        }
+      };
+
+      $('#checkQty').onclick = () => {
+        const submitted = state.pickedCells.size;
+        state.qty = submitted;
+        const picLine = submitted > 0 ? `<div style="margin-top:6px;font-size:1.35rem;letter-spacing:2px">${o.food[0].repeat(submitted)} <span style="font-size:.9rem;font-weight:800">(${submitted}개)</span></div>` : '';
+        if (submitted === o.qty) {
+          good();
+          state.qtyDone = true;
+          $('#qm').innerHTML = `<div class="msg ok">정답이에요! <strong>${submitted}개</strong>를 딱 맞게 담았어요.${picLine}<div style="margin-top:4px;font-size:.9rem">이제 알맞은 포장용기 전개도를 골라 주세요.</div></div>`;
+          const packArea = $('#packArea');
+          if (packArea) packArea.hidden = false;
+          const badge = sheet();
+          const leftCard = $('.col-left > section.card');
+          if (leftCard) {
+            leftCard.innerHTML = `
+              ${steps(1)}
+              ${badge}
+              <details class="peek">
+                <summary>💡 힌트 · 정답 보기</summary>
+                <div class="peek-b">
+                  ${strip()}
+                  <p>${o.qhint}</p>
+                  <p class="peek-a">정답: ${o.qans}</p>
+                </div>
+              </details>
+            `;
+          }
+        } else {
+          oops();
+          state.tries++;
+          const diffHint = submitted < o.qty
+            ? `지금 그림보다 <strong>${o.qty - submitted}개 더 늘려</strong> 보세요!`
+            : `지금 그림보다 <strong>${submitted - o.qty}개 더 줄여</strong> 보세요!`;
+          $('#qm').innerHTML = `<div class="msg bad"><strong>${submitted}개</strong>를 담았어요!${picLine}<div style="margin-top:4px">${o.qa}${WA(o.qa)} ${o.qb} 사이 수의 개수를 생각해서 ${diffHint}</div></div>`;
+        }
+      };
+
+      app.querySelectorAll('#nets button').forEach(b => {
+        b.onclick = () => {
+          const n = o.nets[+b.dataset.i];
+          if (n.ok) {
+            good();
+            b.style.borderColor = 'var(--ok)';
+            b.style.background = 'var(--ok-soft)';
+            $('#pm').innerHTML = `
+              <div class="msg ok">포장 완료! 🎁 이제 ${o.apt} 배달을 출발해요.</div>
+              <button class="btn" id="nx" type="button" style="margin-top:10px">🛵 배달 층 찾으러 가기</button>
+            `;
+            $('#nx').onclick = () => floorPick();
+          } else {
+            oops();
+            state.tries++;
+            b.classList.add('no');
+            b.style.borderColor = 'var(--bad)';
+            $('#pm').innerHTML = `<div class="msg bad">접어 보면 면이 겹쳐서 뚜껑이 안 닫혀요! 다른 걸 골라 봐요.</div>`;
+          }
+        };
+      });
+    }
+
+    function renderBuilding() {
+      const o = state.cur;
+      let rows = '';
+      for (let f = 12; f >= 1; f--) {
+        const isSel = state.selFloor === f;
+        rows += `
+          <button class="fl${isSel ? ' sel' : ''}" type="button" data-f="${f}" aria-pressed="${isSel}" aria-label="${f}층 선택">
+            <span class="n">${f}층</span>
+            <span class="w"><s></s><s></s><s></s></span>
+            <span class="mk">${isSel ? '🛵' : ''}</span>
+          </button>
+        `;
+      }
+      return `
+        <div class="bld" id="bld">
+          <div class="roof">🏢 ${o.apt} · 옥상</div>
+          ${rows}
+          <div class="ground">🚪 1층 현관</div>
+        </div>
+      `;
+    }
+
+    function floorPick() {
+      window.scrollTo(0, 0);
+      const o = state.cur;
+      o.gotF = false;
+      state.selFloor = null;
+      app.classList.remove('single');
+      app.innerHTML = `
+        <div class="col-left">
+          ${stats()}
+          <section class="card">
+            ${steps(2)}
+            ${sheet()}
+            <details class="peek">
+              <summary>💡 힌트 · 정답 보기</summary>
+              <div class="peek-b">
+                <p>${o.fhint}</p>
+                <p class="peek-a">정답: ${o.floor}층</p>
+              </div>
+            </details>
+          </section>
+        </div>
+        <div class="col-right">
+          <section class="card">
+            <h3>🏢 ${o.apt} 알맞은 층을 눌러 배달하세요</h3>
+            <div id="bldBox">${renderBuilding()}</div>
+            <div id="fm"></div>
+            <button class="btn ok" id="fin" type="button">🔔 띵동! 이 층으로 배달 완료</button>
+          </section>
+        </div>
+      `;
+
+      const bindFloors = () => {
+        app.querySelectorAll('#bld .fl').forEach(btn => {
+          btn.onclick = () => {
+            state.selFloor = +btn.dataset.f;
+            $('#bldBox').innerHTML = renderBuilding();
+            $('#fm').innerHTML = '';
+            bindFloors();
+          };
+        });
+      };
+      bindFloors();
+
+      $('#fin').onclick = () => {
+        if (!state.selFloor) {
+          oops();
+          $('#fm').innerHTML = `<div class="msg bad">먼저 건물에서 배달할 층을 눌러 주세요!</div>`;
+          return;
+        }
+        if (state.selFloor === o.floor) {
+          good();
+          o.gotF = true;
+          finish();
+        } else {
+          oops();
+          state.tries++;
+          const bld = $('#bld');
+          if (bld) {
+            bld.classList.add('no');
+            setTimeout(() => bld.classList.remove('no'), 380);
+          }
+          $('#fm').innerHTML = `<div class="msg bad">어라, ${state.selFloor}층이 아닌가 봐요! 조건을 다시 읽고 세어 볼까요?</div>`;
+        }
+      };
+    }
+
+    function finish() {
+      window.scrollTo(0, 0);
+      const o = state.cur;
+      const st = state.tries === 0 ? 3 : state.tries <= 2 ? 2 : 1;
+      state.stars += st;
+      state.done.push({ ...o, st });
+      tone([784, 988, 1319, 1568], .2, .11, 'triangle');
+      const last = state.done.length >= 3;
+      app.classList.add('single');
+      app.innerHTML = `
+        ${stats()}
+        <section class="card review">
+          ${steps(3)}
+          <span style="font-size:48px" aria-hidden="true">🧾</span>
+          <p style="color:var(--muted);font-size:.9rem">${NTH[o.idx]} 주문 손님이 ${state.boss} 사장님께 리뷰를 남겼어요</p>
+          <div class="stars" aria-label="별 ${st}개">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+          <q>"${pick(REV)}"</q>
+          <button class="btn" id="nx" type="button">${last ? '📊 오늘 장사 결과 보기' : '다음 주문 받기'}</button>
+        </section>
+      `;
+      $('#nx').onclick = last ? summary : incoming;
+      $('#nx').focus();
+    }
+
+    function summary() {
+      clearInterval(state.timer);
+      state.timer = null;
+      setOpen('영업 종료');
+      syncStats(false);
+      const used = Math.round((Date.now() - state.start) / 1000);
+      const inTime = used <= 600;
+      app.classList.add('single');
+      app.innerHTML = `
+        <section class="card review">
+          <span style="font-size:56px" aria-hidden="true">${inTime ? '🏆' : '🛵'}</span>
+          <h2>${state.boss} 사장님, ${inTime ? '10분 안에 3건 배달 성공!' : '배달 3건 모두 완료!'}</h2>
+          <p style="color:var(--muted)">걸린 시간 <b style="color:var(--fg)">${fmt(used)}</b> · 받은 별 <b style="color:var(--fg)">⭐ ${state.stars} / 9</b></p>
+          <div class="log">
+            ${state.done.map(d => `<div><b>${NTH[d.idx]} 주문 (${d.apt})</b><span>${d.food[0]} ${d.qty}개 · ${d.floor}층 · ${'⭐'.repeat(d.st)}</span></div>`).join('')}
+          </div>
+          <div class="links">
+            <button class="btn ghost" id="home" type="button">처음 화면</button>
+            <button class="btn" id="again" type="button">한 번 더 영업</button>
+          </div>
+        </section>
+      `;
+      $('#home').onclick = cover;
+      $('#again').onclick = startDay;
+    }
+
+    syncBoss();
+    cover();
+  })();
+  </script>
+</body>
+</html>
